@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="description" content="Apunta tus esperas en carga y descarga y mira cuánto te cuesta cada cliente." />
+  <link rel="icon" href="/icono.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <title>HoraMuerta · Tus esperas en euros</title>
+</head>
+<body>
+  <header class="cabecera no-imprimir">
+    <div class="marca"><img src="/icono.svg" alt="" width="28" height="28" /> HoraMuerta</div>
+    <button id="btn-salir" class="enlace oculto" type="button">Salir</button>
+  </header>
+
+  <main id="app">
+    <!-- ENTRAR -->
+    <section id="vista-entrar" class="vista oculto">
+      <h1>Tus esperas, en euros</h1>
+      <p class="sub">Pulsa al llegar y al salir. A fin de mes ves cuánto te cuesta cada cliente.</p>
+      <form id="form-entrar" class="tarjeta">
+        <label>Correo electrónico
+          <input id="correo" type="email" autocomplete="email" required />
+        </label>
+        <label>Contraseña (mínimo 8 caracteres)
+          <input id="clave" type="password" autocomplete="current-password" minlength="8" required />
+        </label>
+        <button class="btn btn-principal" type="submit" id="btn-entrar">Entrar</button>
+        <button class="btn btn-secundario" type="button" id="btn-registro">Crear cuenta nueva</button>
+      </form>
+    </section>
+
+    <!-- APP -->
+    <section id="vista-app" class="vista oculto">
+      <nav class="pestanas no-imprimir">
+        <button class="pestana activa" data-p="registrar" type="button">Registrar</button>
+        <button class="pestana" data-p="esperas" type="button">Esperas</button>
+        <button class="pestana" data-p="informe" type="button">Informe</button>
+        <button class="pestana" data-p="ajustes" type="button">Ajustes</button>
+      </nav>
+
+      <!-- Registrar -->
+      <div id="p-registrar" class="panel">
+        <form id="form-llego" class="tarjeta oculto">
+          <label>Cliente o fábrica
+            <input id="cliente" list="lista-clientes" maxlength="120" required placeholder="Ej.: Fábrica de lácteos" />
+            <datalist id="lista-clientes"></datalist>
+          </label>
+          <div class="tipo">
+            <label class="opcion"><input type="radio" name="tipo" value="carga" checked /> Carga</label>
+            <label class="opcion"><input type="radio" name="tipo" value="descarga" /> Descarga</label>
+          </div>
+          <button class="btn btn-gigante btn-llego" type="submit">LLEGO</button>
+        </form>
+
+        <div id="espera-abierta" class="tarjeta oculto">
+          <p class="sub">Esperando en</p>
+          <p id="ea-cliente" class="grande"></p>
+          <p id="ea-desde" class="sub"></p>
+          <p id="ea-crono" class="crono">0:00:00</p>
+          <p id="ea-euros" class="euros"></p>
+          <button id="btn-salgo" class="btn btn-gigante btn-salgo" type="button">SALGO</button>
+        </div>
+      </div>
+
+      <!-- Esperas -->
+      <div id="p-esperas" class="panel oculto">
+        <label class="mes no-imprimir">Mes <input id="mes-esperas" type="month" /></label>
+        <ul id="lista-esperas" class="lista"></ul>
+      </div>
+
+      <!-- Informe -->
+      <div id="p-informe" class="panel oculto">
+        <label class="mes no-imprimir">Mes <input id="mes-informe" type="month" /></label>
+        <div id="informe" class="tarjeta"></div>
+        <button id="btn-imprimir" class="btn btn-principal no-imprimir" type="button">Imprimir o guardar en PDF</button>
+      </div>
+
+      <!-- Ajustes -->
+      <div id="p-ajustes" class="panel oculto">
+        <form id="form-ajustes" class="tarjeta">
+          <label>Precio por hora de espera (€)
+            <input id="precio-hora" type="number" min="0" max="1000" step="0.01" required />
+          </label>
+          <label>Minutos de espera que no se cobran
+            <input id="franquicia" type="number" min="0" max="600" step="1" required />
+          </label>
+          <p class="nota">Referencia legal: si la espera pasa de 1 hora, 2 × IPREM diario por hora (40 €/h en 2026), con un máximo de 10 horas al día. Art. 22 de la Ley 15/2009, según el RDL 3/2022.</p>
+          <button class="btn btn-principal" type="submit">Guardar ajustes</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Editar espera -->
+    <dialog id="dlg-editar">
+      <form id="form-editar" method="dialog" class="tarjeta">
+        <h2>Corregir espera</h2>
+        <label>Cliente o fábrica <input id="ed-cliente" maxlength="120" required /></label>
+        <label>Tipo
+          <select id="ed-tipo"><option value="carga">Carga</option><option value="descarga">Descarga</option></select>
+        </label>
+        <label>Llegada <input id="ed-llegada" type="datetime-local" required /></label>
+        <label>Salida <input id="ed-salida" type="datetime-local" /></label>
+        <label>Notas <textarea id="ed-notas" maxlength="500" rows="2"></textarea></label>
+        <div class="fila">
+          <button class="btn btn-principal" value="guardar" type="submit">Guardar</button>
+          <button class="btn btn-secundario" value="cancelar" type="button" id="ed-cancelar">Cancelar</button>
+        </div>
+        <button class="btn btn-peligro" type="button" id="ed-borrar">Borrar esta espera</button>
+      </form>
+    </dialog>
+
+    <div id="aviso" class="aviso oculto" role="status" aria-live="polite"></div>
+  </main>
+
+  <footer class="pie no-imprimir">HoraMuerta · Antonio Parada González · Laboratorio de Soluciones de Software para Empresas</footer>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
